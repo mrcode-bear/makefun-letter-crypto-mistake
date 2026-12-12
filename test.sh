@@ -1,6 +1,11 @@
 #!/bin/sh
-# Local test: run main.ts and verify /output/entry.txt passes the gate.
 set -eu
-node main.ts
-MAX=700
-python3 -c "import pathlib,sys; p=pathlib.Path('/output/entry.txt'); t=p.read_text(encoding='utf-8'); print('chars:', len(t)); print('content:', t); m=int(sys.argv[1]); assert 1 <= len(t) <= m, 'length out of gate range'; print('GATE PASS')" $MAX
+cd "$(dirname "$0")"
+node main.ts > /tmp/entry-letter-crypto.txt
+python3 - <<'PY'
+text = open("/tmp/entry-letter-crypto.txt").read().rstrip("\n")
+assert len(text) <= 700, f"letter too long: {len(text)}"
+assert "friend" in text.lower(), "letter must address a friend"
+assert text.strip(), "letter must not be empty"
+print(f"ok: {len(text)} chars, warm letter present")
+PY
