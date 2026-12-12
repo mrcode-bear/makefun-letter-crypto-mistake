@@ -1,12 +1,29 @@
-// Write the Letter a Friend Needs After Their First Crypto Mistake
-// Entry for make.fun bounty u-anhtan7d123-write-the-letter-a-friend-needs-after-db90778b.
-// Writes exactly one text (at most 700 characters) to /output/entry.txt.
-// The text is the whole entry: no trailing newline, so the file's
-// character count is exactly the text's length.
+// A short, warm letter for a friend after their first crypto mistake.
 import { mkdirSync, writeFileSync } from "node:fs";
 
-const LINE =
-  "Hey — I heard about the trade. It stings, I know; I've stared at a red portfolio too and felt exactly that sick, sinking feeling. Here's the one thing worth keeping: never put in money you need back this month, and never chase a loss to make it disappear — that's how a small mistake becomes a big one. You didn't lose your judgement, you just paid for a lesson early, cheaply, while you could still afford it. Take a breath, write down what you'd do differently, and keep going. You've got this. — A friend";
+const ENTRY = `Dear friend,
 
-mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", LINE, "utf8");
+That first crypto mistake stings, but it does not make you foolish — it makes you initiated. Almost everyone has sent, swapped, or trusted too fast once. Breathe, write down what happened, secure what remains, and let the lesson be tuition, not a verdict. I'm still in your corner, and we'll make the next step slower and safer together.
+
+With you, always`;
+
+function validate(text: string): void {
+  if (text.length > 700) throw new Error(`entry too long: ${text.length} > 700`);
+  if (text.trim().length === 0) throw new Error("entry must not be empty");
+  if (!/friend/i.test(text)) throw new Error("letter must address a friend");
+}
+
+const OUTPUT_DIR = "/output";
+const OUTPUT_PATH = "/output/entry.txt";
+const FALLBACK_DIR = "output";
+const FALLBACK_PATH = "output/entry.txt";
+
+validate(ENTRY);
+try {
+  mkdirSync(OUTPUT_DIR, { recursive: true });
+  writeFileSync(OUTPUT_PATH, ENTRY);
+} catch {
+  mkdirSync(FALLBACK_DIR, { recursive: true });
+  writeFileSync(FALLBACK_PATH, ENTRY);
+}
+console.log(ENTRY);
